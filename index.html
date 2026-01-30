@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surprise Card for [Name] ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&family=Prompt:wght@200;400&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #2d3436;
+            --accent: #a29bfe;
+            --card-bg: #fefefe;
+            --button-bg: #6c5ce7;
+            --button-hover: #5d4dee;
+            --text-light: #636e72;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Inter', 'Prompt', sans-serif;
+            color: var(--primary);
+            overflow: hidden; /* Hide scrollbar for transitions */
+        }
+
+        .envelope-container {
+            position: relative;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            opacity: 1;
+            transition: opacity 1.5s ease-out, transform 1.5s ease-out;
+            transform: translateY(0);
+        }
+
+        .envelope-container.fade-out {
+            opacity: 0;
+            transform: translateY(-50px);
+            pointer-events: none; /* Disable clicks during fade-out */
+        }
+
+        .envelope-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 3rem 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .envelope-card h1 {
+            font-weight: 700;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            letter-spacing: -0.5px;
+        }
+
+        .envelope-card p {
+            font-weight: 300;
+            line-height: 1.6;
+            color: var(--text-light);
+            margin-bottom: 2.5rem;
+            font-size: 0.95rem;
+        }
+
+        .open-button {
+            background: var(--button-bg);
+            color: white;
+            border: none;
+            padding: 14px 35px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+            font-weight: 500;
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.2);
+        }
+
+        .open-button:hover {
+            transform: translateY(-3px);
+            background: var(--button-hover);
+            box-shadow: 0 12px 25px rgba(108, 92, 231, 0.3);
+        }
+
+        /* --- Inside Card View --- */
+        .inside-card-view {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.8); /* Glassmorphism effect */
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.4);
+            text-align: center;
+            opacity: 0;
+            pointer-events: none; /* Hidden by default */
+            transition: opacity 1.5s ease-out, transform 1.5s ease-out;
+            transform: translate(-50%, -50%) scale(0.9); /* Start slightly smaller */
+        }
+
+        .inside-card-view.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .profile-img-inside {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 1.5rem;
+            border: 4px solid white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        }
+
+        .inside-card-view h2 {
+            font-weight: 700;
+            font-size: 1.7rem;
+            margin-bottom: 1rem;
+            color: var(--button-bg);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .wish-message {
+            font-weight: 300;
+            line-height: 1.7;
+            color: #4b4b4b;
+            font-size: 1rem;
+            margin-bottom: 2rem;
+            padding: 0 1rem;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .gallery-grid img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease;
+        }
+
+        .gallery-grid img:hover {
+            transform: translateY(-3px) scale(1.02);
+        }
+
+        .footer-note {
+            margin-top: 1.5rem;
+            font-size: 0.75rem;
+            opacity: 0.5;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="envelope-container" id="envelopeContainer">
+        <div class="envelope-card">
+            <h1>Special Delivery for You!</h1>
+            <p>มีสิ่งดีๆ ที่อยากจะบอกเธอในวันเกิดนี้ กดปุ่มเพื่อเปิดอ่านได้เลยนะ</p>
+            <button class="open-button" onclick="openCard()">Open the Card</button>
+        </div>
+    </div>
+
+    <div class="inside-card-view" id="insideCardView">
+        <img src="https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?q=80&w=200&auto=format&fit=crop" alt="Profile" class="profile-img-inside">
+        
+        <h2>Happy Birthday, [Name]! 🎉</h2>
+        <div class="wish-message">
+            "ในวันพิเศษนี้ ขอให้เธอมีแต่ความสุข <br>
+            พบเจอแต่สิ่งดีๆ และขอให้ทุกความฝันเป็นจริง<br>
+            ขอบคุณที่เป็นรอยยิ้มให้กันเสมอนะ"
+        </div>
+
+        <div class="gallery-grid">
+            <img src="https://images.unsplash.com/photo-1464347744102-11db6282f854?w=200&auto=format&fit=crop" alt="Memory 1">
+            <img src="https://images.unsplash.com/photo-1530103043960-ef38714abb15?w=200&auto=format&fit=crop" alt="Memory 2">
+            <img src="https://images.unsplash.com/photo-1496337589254-7e19d01ced44?w=200&auto=format&fit=crop" alt="Memory 3">
+            <img src="https://images.unsplash.com/photo-1516738901171-8eb4fc13bd20?w=200&auto=format&fit=crop" alt="Memory 4">
+        </div>
+
+        <div class="footer-note">With all my love</div>
+    </div>
+
+    <script>
+        function openCard() {
+            const envelope = document.getElementById('envelopeContainer');
+            const insideCard = document.getElementById('insideCardView');
+
+            // 1. Fade out the envelope
+            envelope.classList.add('fade-out');
+
+            // 2. After envelope fades, activate the inside card and launch confetti
+            setTimeout(() => {
+                envelope.style.display = 'none'; // Completely hide envelope
+                insideCard.classList.add('active'); // Show inside card
+                celebrate(); // Launch confetti
+            }, 1000); // Match this duration with CSS transition (1.5s for envelope, 1s to hide it)
+        }
+
+        function celebrate() {
+            const duration = 2 * 1000; // Confetti for 2 seconds
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 80,
+                    origin: { x: 0 },
+                    colors: ['#a29bfe', '#6c5ce7', '#fab1a0', '#ffbe76']
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 80,
+                    origin: { x: 1 },
+                    colors: ['#a29bfe', '#6c5ce7', '#fab1a0', '#ffbe76']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+    </script>
+</body>
+</html>
